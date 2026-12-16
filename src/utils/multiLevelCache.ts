@@ -9,7 +9,7 @@ import { logger } from "./varUtils";
  */
 export function multiLevelCache<T>(
   /** An array of caches to read from and write to. */
-  levels: CacheLevel<T>[],
+  levels: SimpleDataStore<T>[],
 ): () => Promise<T | Error> {
   return async () => {
     for (let i = 0; i < levels.length; i++) {
@@ -32,10 +32,10 @@ export function multiLevelCache<T>(
 }
 
 /**
- * Represents a cache level with read and optional write operations.
+ * Represents a key-less store with read and optional write operations.
  * @template T - The type of data stored in the cache.
  */
-export interface CacheLevel<T> {
+export interface SimpleDataStore<T> {
   /** Reads data from the cache. Returns data or an error if read fails/misses. */
   read: () => Promise<T | Error>;
   /** Optional. Writes data to the cache. Returns null on success or an error on failure. */

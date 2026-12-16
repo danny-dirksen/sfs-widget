@@ -1,11 +1,12 @@
-import { multiLevelCache, CacheLevel } from "./multiLevelCache";
+import { multiLevelCache, SimpleDataStore } from "./multiLevelCache";
+import { logger } from "./varUtils";
 
 // Goals:
 // 1. Ensure that caches are read in order of priority.
 // 2. Ensure that if lvl n hits, lvls 0 to n-1 are written with the data.
 // 3. Ensure that if all caches fail, an error is returned.
 
-class MockCacheLevel implements CacheLevel<string> {
+class MockCacheLevel implements SimpleDataStore<string> {
   constructor(
     private data: string | Error = new Error("Cache miss"),
     private canWrite: boolean = true,
@@ -26,6 +27,10 @@ class MockCacheLevel implements CacheLevel<string> {
 }
 
 describe("multiLevelCache", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("should return data from the first successful cache read", async () => {
     const cache1 = new MockCacheLevel("data from cache 1");
     const cache2 = new MockCacheLevel("data from cache 2");
@@ -61,6 +66,7 @@ describe("multiLevelCache", () => {
   });
 
   it("should handle write failures gracefully", async () => {
+    jest.spyOn(logger, "error").mockReturnThis();
     const cache1Error = new Error("Cache miss");
     const cache1 = new MockCacheLevel(cache1Error, false); // Cannot write
     const cache2 = new MockCacheLevel("data from cache 2");
