@@ -1,5 +1,5 @@
 import { App } from "@/components/App";
-import { getContent, getPartnerInfo } from "@/repositories/getPersistentData";
+import { getWidgetData } from "@/composition/getWidgetData";
 import { connection } from 'next/server'
 
 interface Props {
@@ -9,18 +9,18 @@ interface Props {
 }
 
 export default async function Page(props: Props) {
-  
   await connection();
+
   const pic = props.searchParams?.p || null;
-  const content = await getContent(pic);
-  const partner = pic ? await getPartnerInfo(pic) : null;
+
+  const widgetData = await getWidgetData(pic);
 
   // Show an error screen if there was a problem.
-  if (content instanceof Error || partner instanceof Error) {
+  if (widgetData instanceof Error) {
     return <ErrorScreen />;
   }
 
-  return <App data={{ content, partner }} />;
+  return <App data={widgetData} />;
 }
 
 

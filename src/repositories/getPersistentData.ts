@@ -4,16 +4,16 @@ import {
 } from "@/models/partners";
 import { Content } from "@/models/content";
 import { removeUnlinkedContent } from "./removeUnlinkedContent";
-import { varReadJSON, logger, varWriteJSON } from "@/utils/varUtils";
+import { varReadJSON, varWriteJSON } from "@/utils/varUtils";
 import { PersistentData, PersistentDataSchema } from "./persistentData";
 import { parseSheet } from "./parseSheet";
-import { CacheLevel, multiLevelCache } from "@/utils/multiLevelCache";
+import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
 
 const doc = createGoogleSpreadsheet();
 const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
 
-const sheetCache: CacheLevel<PersistentData> = {
+export const sheetCache: SimpleDataStore<PersistentData> = {
   read: async () => {
     const doc = await createGoogleSpreadsheet();
     const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
@@ -21,7 +21,7 @@ const sheetCache: CacheLevel<PersistentData> = {
   },
 };
 
-const fileCache: CacheLevel<PersistentData> = {
+export const fileCache: SimpleDataStore<PersistentData> = {
   read: async () => {
     return await varReadJSON("persistentData.json", PersistentDataSchema) ?? new Error("File not found.");
   },
@@ -31,7 +31,7 @@ const fileCache: CacheLevel<PersistentData> = {
 };
 
 let runtimeValue: PersistentData | null = null;
-const runtimeCache: CacheLevel<PersistentData> = {
+export const runtimeCache: SimpleDataStore<PersistentData> = {
   read: async () => {
     return runtimeValue ?? new Error("No runtime cache value set.");
   },
@@ -52,23 +52,6 @@ export const getPersistentData = multiLevelCache<PersistentData>([
   fileCache,
   sheetCache,
 ]);
-
-/**
- * Reload and reparse sheet data.
- * @returns an Error there was one, or null if successful.
- */
-export async function reloadSheet(): Promise<Error | null> {
-  const result = await sheetCache.read();
-  if (result instanceof Error) {
-    logger.error("Failed to reload sheet data: " + result.message);
-    return result;
-  }
-  // Don't care if they fail, just log them.
-  await fileCache.write?.(result);
-  await runtimeCache.write?.(result);
-  logger.info("Sheet data reloaded successfully.");
-  return null;
-}
 
 export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
   const data = await getPersistentData();
@@ -107,11 +90,10 @@ export async function getPartnerInfo(
 export async function getContent(
   pic: string | null = null,
 ): Promise<Content | Error> {
-  const content = 
+  const data = await getPersistentData();
   if (data instanceof Error) return data;
   const { content } = data;
 
-  
   const contentProfile = pic ? await getContentProfile(pic) : null;
   if (contentProfile instanceof Error) return contentProfile;
   // If no pic is provided or if the partner does not have language restrictions, return all content.

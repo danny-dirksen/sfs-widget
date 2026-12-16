@@ -1,13 +1,13 @@
-import { env } from "../env";
-import { convert } from "html-to-text";
-import { DownloadEmailData, generateDownloadEmail } from "./generateEmail";
-import { logger } from "../varUtils";
 import mailchimp from "@mailchimp/mailchimp_marketing";
+import FormData from "form-data";
+import { convert } from "html-to-text";
+import Mailgun, { MessagesSendResult } from "mailgun.js";
+import type { DownloadEmailData } from "@/services/requestDownload";
+import { env } from "@/utils/env";
+import { logger } from "@/utils/varUtils";
+import { generateDownloadEmail } from "./generateEmail";
 
 // Initialize Mailgun
-import FormData from "form-data";
-import Mailgun, { MessagesSendResult } from "mailgun.js";
-
 const mailgun = new Mailgun(FormData);
 const mg = mailgun.client({ username: "api", key: env.MAILGUN_KEY });
 logger.info("Mailgun initialized");
@@ -28,7 +28,7 @@ mailchimp.setConfig({
 
 /**
  * Send download link via mailgun and subscribe them via mailchimp.
- * @param req The request body sent to the API endpoint
+ * @param emailData Recipient and resolved download details
  * @returns true if successful
  */
 export async function sendDownloadLink(

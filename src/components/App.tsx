@@ -5,9 +5,8 @@ import { BrandingLayer } from "./Branding";
 import { MainContent } from "./MainContent";
 import { AnalyticsNotice } from "./AnalyticsNotice";
 import { useAnalytics } from "@/hooks/useAnalytics";
-import { Content } from "@/models/content";
 import localFont from "next/font/local";
-import { PartnerInfo } from "@/models/partners";
+import { WidgetData } from "@/services/getWidgetData";
 
 const renner = localFont({
   src: [
@@ -35,14 +34,12 @@ const renner = localFont({
 });
 
 interface AppProps {
-  data: {
-    content: Content;
-    partner: PartnerInfo | null;
-  };
+  data: WidgetData;
 }
 
-export const App: React.FC<AppProps> = (props) => {
-  const { content, partner } = props.data;
+export const App: React.FC<AppProps> = ({
+  data: { content, partner },
+}) => {
   const analytics = useAnalytics();
 
   // const openPopupTracked: typeof openPopup = (popup) =>{

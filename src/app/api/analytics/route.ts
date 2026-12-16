@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-
-import Mixpanel from "mixpanel";
-import { logger } from "@/utils/varUtils";
+import { trackAnalyticsEvent } from "@/infrastructure/mixpanel";
 import { AnalyticsEventSchema } from "@/models/api";
-
-// Initialize Mixpanel.
-const devMode = process.env.NODE_ENV === "development";
-if (devMode) logger.info("Running in dev mode.");
-const mixpanelToken = devMode
-  ? process.env.NEXT_PUBLIC_MIXPANEL_KEY_DEV
-  : process.env.NEXT_PUBLIC_MIXPANEL_KEY_PROD;
-if (!mixpanelToken) throw new Error("Mixpanel token is not defined.");
-const mixpanel = Mixpanel.init(mixpanelToken);
+import { logger } from "@/utils/varUtils";
 
 export async function POST(req: NextRequest) {
   // Parse and validate the request body.
@@ -21,11 +11,6 @@ export async function POST(req: NextRequest) {
     logger.error("Invalid analytics event data:", parsed.error);
     return new NextResponse("Bad request", { status: 400 });
   }
-  const { userId, eventName, properties } = parsed.data;
-
-  mixpanel.track(eventName, {
-    ...properties,
-    distinct_id: userId,
-  });
+  trackAnalyticsEvent(parsed.data);
   return new NextResponse("Success", { status: 200 });
 }

@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import type { DownloadEmailData } from "@/services/requestDownload";
 
 /**
  * To make the email templates more readable, we use MJML to write them. MJML is a markup language that compiles to HTML.
@@ -11,14 +12,6 @@ const downloadTemplate = fs.readFileSync(
   path.join(process.cwd(), "email-templates/download.html"),
   "utf8",
 );
-
-export interface DownloadEmailData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  resourceName: string;
-  downloadUrl: string;
-}
 
 export function generateDownloadEmail(data: DownloadEmailData) {
   let downloadEmail = downloadTemplate;
