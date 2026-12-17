@@ -1,6 +1,6 @@
 import type { ContactInfo, DownloadRequestBody } from "@/models/api";
 import type { Content } from "@/models/content";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 
 export interface DownloadEmailData extends ContactInfo {
   resourceName: string;

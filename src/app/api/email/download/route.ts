@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DownloadRequestBodySchema } from "@/models/api";
 import { requestDownload } from "@/composition/requestDownload";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // Parse and validate request body

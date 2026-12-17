@@ -1,5 +1,5 @@
 import { multiLevelCache, SimpleDataStore } from "./multiLevelCache";
-import { logger } from "./varUtils";
+import { logger } from "./logger";
 
 // Goals:
 // 1. Ensure that caches are read in order of priority.

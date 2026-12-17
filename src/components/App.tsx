@@ -5,33 +5,8 @@ import { BrandingLayer } from "./Branding";
 import { MainContent } from "./MainContent";
 import { AnalyticsNotice } from "./AnalyticsNotice";
 import { useAnalytics } from "@/hooks/useAnalytics";
-import localFont from "next/font/local";
 import { WidgetData } from "@/services/getWidgetData";
-
-const renner = localFont({
-  src: [
-    {
-      path: "../resources/fonts/renner-light.otf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../resources/fonts/renner-lightitalic.otf",
-      weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../resources/fonts/renner-medium.otf",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../resources/fonts/renner-mediumitalic.otf",
-      weight: "700",
-      style: "italic",
-    },
-  ],
-});
+import { AppContainer } from "./AppContainer";
 
 interface AppProps {
   data: WidgetData;
@@ -59,12 +34,12 @@ export const App: React.FC<AppProps> = ({
   }, [analytics]);
 
   return (
-    <div id="app" className={renner.className + " h-full relative bg-sfs-bg "}>
+    <AppContainer>
       <BrandingLayer data={{ partner }} />
       <MainContent data={{ content, analytics }} />
       {/* Popup layer */}
       <AnalyticsNotice data={{ analytics }} />
       {/* { popup && <div id='popup-layer' className='absolute top-0 left-0 w-full h-full' /> } */}
-    </div>
+    </AppContainer>
   );
 };

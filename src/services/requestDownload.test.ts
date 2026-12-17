@@ -1,5 +1,5 @@
 import type { Content } from "@/models/content";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 import { requestDownload } from "./requestDownload";
 
 const request = {
