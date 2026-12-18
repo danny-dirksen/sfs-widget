@@ -42,8 +42,6 @@ Node.js 24 or newer is required for development, tests, builds, and production. 
 
 Run `npm test` for unit tests. Run `npm run test:integration` for the Google Sheets integration tests, which require the credentials and spreadsheet configuration described in `.env-example`.
 
-Both test configurations transform the ESM-only `ky` dependency used by `google-spreadsheet`, along with `gaxios` and its ESM fetch dependencies used during Google authentication, so they can run in Jest's CommonJS environment.
-
 ### Deployment
 
 Pushing changes to `main` runs the unit tests on Node.js 24 in GitHub Actions before deploying to production. You can also deploy manually with `npm run deploy`.
