@@ -1,15 +1,15 @@
-import { revalidatePersistentData } from "@/repositories/getPersistentData";
 import {
   publishSheets as publishSheetsService,
   type PublishSheetsResult,
 } from "@/services/publishSheets";
+import { revalidatePersistentData } from "./cachedData";
 import { publishSheets } from "./publishSheets";
 
 jest.mock("@/repositories/getPersistentData", () => ({
   fileCache: {},
   sheetCache: {},
-  revalidatePersistentData: jest.fn(),
 }));
+jest.mock("./cachedData", () => ({ revalidatePersistentData: jest.fn() }));
 jest.mock("@/services/publishSheets", () => ({ publishSheets: jest.fn() }));
 
 const mockedService = jest.mocked(publishSheetsService);

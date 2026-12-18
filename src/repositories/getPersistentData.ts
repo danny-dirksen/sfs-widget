@@ -9,12 +9,6 @@ import { PersistentData, PersistentDataSchema } from "./persistentData";
 import { parseSheet } from "./parseSheet";
 import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
-import { cacheTag, revalidatePath, revalidateTag } from "next/cache";
-
-/** Next.js cache tag for content data. */
-const CONTENT_CACHE_TAG = "content-cache";
-/** Next.js cache tag for partner data. */
-const PARTNERS_CACHE_TAG = "partners-cache";
 
 const doc = createGoogleSpreadsheet();
 const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
@@ -46,18 +40,7 @@ export const getPersistentData = multiLevelCache<PersistentData>([
   sheetCache,
 ]);
 
-/**
- * Invalidates Next.js caches derived from persistent data so the next request sees reloaded sheet data.
- */
-export function revalidatePersistentData(): void {
-  revalidatePath("/"); // Revalidate the homepage to update the cache there as well.
-  revalidateTag(CONTENT_CACHE_TAG, { expire: 0 });
-  revalidateTag(PARTNERS_CACHE_TAG, { expire: 0 });
-}
-
 export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
-  "use cache";
-  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -67,8 +50,6 @@ export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
 export async function getContentProfile(
   pic: string,
 ): Promise<ContentProfile | null | Error> {
-  "use cache";
-  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -76,8 +57,6 @@ export async function getContentProfile(
 }
 
 export async function getPartnerInfoList(): Promise<PartnerInfo[] | Error> {
-  "use cache";
-  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -87,8 +66,6 @@ export async function getPartnerInfoList(): Promise<PartnerInfo[] | Error> {
 export async function getPartnerInfo(
   pic: string,
 ): Promise<PartnerInfo | Error | null> {
-  "use cache";
-  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   if (data instanceof Error) return data;
   const partner = data.partners.find((p) => p.pic === pic);
@@ -100,8 +77,6 @@ export async function getPartnerInfo(
 export async function getContent(
   pic: string | null = null,
 ): Promise<Content | Error> {
-  "use cache";
-  cacheTag(CONTENT_CACHE_TAG);
   const data = await getPersistentData();
   if (data instanceof Error) return data;
   const { content } = data;
