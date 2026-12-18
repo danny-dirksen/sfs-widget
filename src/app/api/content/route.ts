@@ -1,5 +1,5 @@
 import { Content } from "@/models/content";
-import { getContent } from "@/repositories/getPersistentData";
+import { getContent } from "@/composition/cachedData";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest): Promise<NextResponse<Content>> {

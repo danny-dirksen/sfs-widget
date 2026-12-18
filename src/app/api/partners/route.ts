@@ -1,5 +1,5 @@
 import { PartnerInfo } from "@/models/partners";
-import { getPartnerInfoList } from "@/repositories/getPersistentData";
+import { getPartnerInfoList } from "@/composition/cachedData";
 import { NextResponse } from "next/server";
 
 /** Lists partners and their display names. */
