@@ -66,9 +66,7 @@ export async function getPartnerInfo(
   if (result instanceof Error) return result;
   const partner = result.partners.find((p) => p.pic === pic);
   if (!partner) return null;
-  return partner
-    ? { pic: partner.pic, name: partner.name, url: partner.url }
-    : null;
+  return { pic: partner.pic, name: partner.name, url: partner.url };
 }
 
 export async function getContent(
