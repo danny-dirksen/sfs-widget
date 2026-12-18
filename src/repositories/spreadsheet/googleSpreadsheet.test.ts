@@ -4,6 +4,7 @@ import { JWT } from "google-auth-library";
 /**
  * This test ensures that the Google Sheets client and its ESM dependencies
  * can be loaded correctly in Jest's CommonJS environment.
+ * This helps us catch the issue before running integration tests.
  */
 describe("Google Sheets dependency loading", () => {
   it("loads the spreadsheet client and its ESM dependencies in Jest", () => {
