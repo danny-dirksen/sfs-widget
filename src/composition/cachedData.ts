@@ -8,9 +8,8 @@ import {
 } from "@/repositories/getPersistentData";
 
 /*
- * Next.js-cached reads of the persistent data. Repositories stay framework-agnostic;
- * entries are dropped on publish by revalidatePersistentData() and otherwise follow
- * the "default" cache profile (revalidated every 15 minutes).
+ * Next.js-cached reads of the persistent data. This is done in the composition layer
+ * to keep the data-access layer framework-agnostic.
  */
 
 /** Next.js cache tag for content data. */
@@ -24,6 +23,7 @@ export async function getContent(
   "use cache";
   cacheLife("default");
   // Content for a partner is filtered by that partner's content profile.
+  // So both need to be included in the cache tag.
   cacheTag(CONTENT_CACHE_TAG, PARTNERS_CACHE_TAG);
   return readContent(pic);
 }
