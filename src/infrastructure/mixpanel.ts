@@ -1,6 +1,6 @@
 import Mixpanel from "mixpanel";
 import type { AnalyticsEvent } from "@/models/api";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 
 const devMode = process.env.NODE_ENV === "development";
 if (devMode) logger.info("Running in dev mode.");

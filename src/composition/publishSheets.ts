@@ -1,14 +1,12 @@
 import {
   fileCache,
-  runtimeCache,
+  revalidatePersistentData,
   sheetCache,
 } from "@/repositories/getPersistentData";
 import { publishSheets as publishSheetsService } from "@/services/publishSheets";
 
-export function publishSheets() {
-  return publishSheetsService({
-    sheetCache,
-    fileCache,
-    runtimeCache,
-  });
+export async function publishSheets() {
+  const result = await publishSheetsService({ sheetCache, fileCache });
+  if (result.status === "published") revalidatePersistentData();
+  return result;
 }

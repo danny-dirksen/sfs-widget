@@ -4,11 +4,17 @@ import {
 } from "@/models/partners";
 import { Content } from "@/models/content";
 import { removeUnlinkedContent } from "./removeUnlinkedContent";
-import { varReadJSON, varWriteJSON } from "@/utils/varUtils";
+import { varReadJSON, varWriteJSON } from "@/utils/fileUtils";
 import { PersistentData, PersistentDataSchema } from "./persistentData";
 import { parseSheet } from "./parseSheet";
 import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
+import { cacheTag, revalidatePath, revalidateTag } from "next/cache";
+
+/** Next.js cache tag for content data. */
+const CONTENT_CACHE_TAG = "content-cache";
+/** Next.js cache tag for partner data. */
+const PARTNERS_CACHE_TAG = "partners-cache";
 
 const doc = createGoogleSpreadsheet();
 const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
@@ -30,30 +36,28 @@ export const fileCache: SimpleDataStore<PersistentData> = {
   },
 };
 
-let runtimeValue: PersistentData | null = null;
-export const runtimeCache: SimpleDataStore<PersistentData> = {
-  read: async () => {
-    return runtimeValue ?? new Error("No runtime cache value set.");
-  },
-  write: async (data: PersistentData) => {
-    runtimeValue = data;
-    return null; // No error
-  },
-};
-
 /**
- * 3-level caching for persistent data retrieval.
- * 1. (checked first): In-memory cache (runtime).
- * 2. (checked 2nd): Local file system cache with zod validation.
- * 3. (If the L1 and L2 miss): it parses from the provided Google Sheets function.
+ * Simple caching for persistent data retrieval.
+ * 1. (checked 1st): Local file system cache with zod validation.
+ * 2. (If the L1 misses): it parses from the provided Google Sheets function.
  */
 export const getPersistentData = multiLevelCache<PersistentData>([
-  runtimeCache,
   fileCache,
   sheetCache,
 ]);
 
+/**
+ * Invalidates Next.js caches derived from persistent data so the next request sees reloaded sheet data.
+ */
+export function revalidatePersistentData(): void {
+  revalidatePath("/"); // Revalidate the homepage to update the cache there as well.
+  revalidateTag(CONTENT_CACHE_TAG, { expire: 0 });
+  revalidateTag(PARTNERS_CACHE_TAG, { expire: 0 });
+}
+
 export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
+  "use cache";
+  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -63,6 +67,8 @@ export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
 export async function getContentProfile(
   pic: string,
 ): Promise<ContentProfile | null | Error> {
+  "use cache";
+  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -70,6 +76,8 @@ export async function getContentProfile(
 }
 
 export async function getPartnerInfoList(): Promise<PartnerInfo[] | Error> {
+  "use cache";
+  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   return data instanceof Error
     ? data
@@ -79,6 +87,8 @@ export async function getPartnerInfoList(): Promise<PartnerInfo[] | Error> {
 export async function getPartnerInfo(
   pic: string,
 ): Promise<PartnerInfo | Error | null> {
+  "use cache";
+  cacheTag(PARTNERS_CACHE_TAG);
   const data = await getPersistentData();
   if (data instanceof Error) return data;
   const partner = data.partners.find((p) => p.pic === pic);
@@ -90,6 +100,8 @@ export async function getPartnerInfo(
 export async function getContent(
   pic: string | null = null,
 ): Promise<Content | Error> {
+  "use cache";
+  cacheTag(CONTENT_CACHE_TAG);
   const data = await getPersistentData();
   if (data instanceof Error) return data;
   const { content } = data;

@@ -1,5 +1,5 @@
 import type { PersistentData } from "@/repositories/persistentData";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 import { publishSheets } from "./publishSheets";
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -22,7 +22,6 @@ function createDeps(data: PersistentData | Error = sheetData) {
   return {
     sheetCache: { read: jest.fn(async () => data) },
     fileCache: { read: unusedRead, write: jest.fn(async () => null) },
-    runtimeCache: { read: unusedRead, write: jest.fn(async () => null) },
   };
 }
 
@@ -51,18 +50,16 @@ describe("publishSheets", () => {
 
     await expect(publishSheets(deps)).resolves.toEqual({ status: "reload-error" });
     expect(deps.fileCache.write).not.toHaveBeenCalled();
-    expect(deps.runtimeCache.write).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       "Failed to reload sheet data: Reload failed",
     );
   });
 
-  it("publishes freshly read sheet data to both caches", async () => {
+  it("publishes freshly read sheet data to the file cache", async () => {
     const deps = createDeps();
 
     await expect(publishSheets(deps)).resolves.toEqual({ status: "published" });
     expect(deps.fileCache.write).toHaveBeenCalledWith(sheetData);
-    expect(deps.runtimeCache.write).toHaveBeenCalledWith(sheetData);
     expect(logger.info).toHaveBeenCalledWith("Sheet data reloaded successfully.");
   });
 

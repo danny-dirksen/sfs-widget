@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { trackAnalyticsEvent } from "@/infrastructure/mixpanel";
 import { AnalyticsEventSchema } from "@/models/api";
-import { logger } from "@/utils/varUtils";
+import { logger } from "@/utils/logger";
 
 export async function POST(req: NextRequest) {
   // Parse and validate the request body.
