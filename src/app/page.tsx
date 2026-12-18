@@ -24,3 +24,5 @@ const Page: NextPage<Props> = async (props: Props) => {
   return <App data={widgetData} />;
 }
 export default Page;
+
+export const instant = false

@@ -18,11 +18,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      {/* <meta name="theme-color" content="#2fb257"></meta> */}
+      <meta name="theme-color" content="#2fb257"></meta>
       <body className="h-full">
-        <AppContainer>
-          <Suspense>{children}</Suspense>
-        </AppContainer>
+        <Suspense>{children}</Suspense>
       </body>
     </html>
   );
