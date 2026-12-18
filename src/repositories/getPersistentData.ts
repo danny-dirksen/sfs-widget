@@ -11,7 +11,6 @@ import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
 
 const doc = createGoogleSpreadsheet();
-const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
 
 export const sheetCache: SimpleDataStore<PersistentData> = {
   read: async () => {
@@ -41,34 +40,32 @@ export const getPersistentData = multiLevelCache<PersistentData>([
 ]);
 
 export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
-  const data = await getPersistentData();
-  return data instanceof Error
-    ? data
-    : data.partners;
+  const result = await getPersistentData();
+  if (result instanceof Error) return result;
+  return result.partners;
 }
 
 export async function getContentProfile(
   pic: string,
 ): Promise<ContentProfile | null | Error> {
-  const data = await getPersistentData();
-  return data instanceof Error
-    ? data
-    : data.partners.find((partner) => partner.pic === pic) ?? null;
+  const result = await getPersistentData();
+  if (result instanceof Error) return result;
+  return result.partners.find((partner) => partner.pic === pic) ?? null;
 }
 
 export async function getPartnerInfoList(): Promise<PartnerInfo[] | Error> {
-  const data = await getPersistentData();
-  return data instanceof Error
-    ? data
-    : data.partners.map(({ pic, name, url }) => ({ pic, name, url }));
+  const result = await getPersistentData();
+  if (result instanceof Error) return result;
+  return result.partners.map(({ pic, name, url }) => ({ pic, name, url }));
 }
 
 export async function getPartnerInfo(
   pic: string,
-): Promise<PartnerInfo | Error | null> {
-  const data = await getPersistentData();
-  if (data instanceof Error) return data;
-  const partner = data.partners.find((p) => p.pic === pic);
+): Promise<PartnerInfo | null | Error> {
+  const result = await getPersistentData();
+  if (result instanceof Error) return result;
+  const partner = result.partners.find((p) => p.pic === pic);
+  if (!partner) return null;
   return partner
     ? { pic: partner.pic, name: partner.name, url: partner.url }
     : null;
