@@ -36,7 +36,7 @@ This webapp is primarily intended as an iframe-embeddable widget to be easily ad
 2. Install the necessary dependencies by running `npm ci` in the root directory.
 3. To start the development server, run `npm run dev` in the root directory.
 
-Node.js 24 or newer is required for development, tests, builds, and production. The Node.js type definitions target v24.
+Node.js 24 or newer is required for development, tests, builds, and production.
 
 ### Testing
 
