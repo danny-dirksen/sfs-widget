@@ -22,7 +22,6 @@ function createDeps(data: PersistentData | Error = sheetData) {
   return {
     sheetCache: { read: jest.fn(async () => data) },
     fileCache: { read: unusedRead, write: jest.fn(async () => null) },
-    revalidate: jest.fn(),
   };
 }
 
@@ -51,21 +50,16 @@ describe("publishSheets", () => {
 
     await expect(publishSheets(deps)).resolves.toEqual({ status: "reload-error" });
     expect(deps.fileCache.write).not.toHaveBeenCalled();
-    expect(deps.revalidate).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       "Failed to reload sheet data: Reload failed",
     );
   });
 
-  it("publishes freshly read sheet data and revalidates derived caches", async () => {
+  it("publishes freshly read sheet data to the file cache", async () => {
     const deps = createDeps();
 
     await expect(publishSheets(deps)).resolves.toEqual({ status: "published" });
     expect(deps.fileCache.write).toHaveBeenCalledWith(sheetData);
-    expect(deps.revalidate).toHaveBeenCalledTimes(1);
-    expect(deps.revalidate.mock.invocationCallOrder[0]).toBeGreaterThan(
-      deps.fileCache.write.mock.invocationCallOrder[0],
-    );
     expect(logger.info).toHaveBeenCalledWith("Sheet data reloaded successfully.");
   });
 

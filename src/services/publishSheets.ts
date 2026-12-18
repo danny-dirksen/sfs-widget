@@ -5,8 +5,6 @@ import { logger } from "@/utils/logger";
 export interface PublishSheetsDependencies {
   sheetCache: SimpleDataStore<PersistentData>;
   fileCache: SimpleDataStore<PersistentData>;
-  /** Invalidates any framework caches derived from the persistent data. */
-  revalidate: () => void | Promise<void>;
 }
 
 export type PublishSheetsResult =
@@ -27,7 +25,6 @@ export async function publishSheets(
 
       // No result-checking, because cache writers log their own failures rather than throwing; publishing succeeds once the sheet is read.
       await deps.fileCache.write?.(data);
-      await deps.revalidate();
       logger.info("Sheet data reloaded successfully.");
       return null;
     },
