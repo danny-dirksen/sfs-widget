@@ -7,16 +7,15 @@ import { removeUnlinkedContent } from "./removeUnlinkedContent";
 import { varReadJSON, varWriteJSON } from "@/utils/fileUtils";
 import { PersistentData, PersistentDataSchema } from "./persistentData";
 import { parseSheet } from "./parseSheet";
-import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
+import { withCache } from "@/utils/withCache";
+import type { SimpleDataStore } from "@/utils/withCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
 
-export const sheetCache: SimpleDataStore<PersistentData> = {
-  read: async () => {
-    const doc = await createGoogleSpreadsheet();
-    const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
-    return await parseSheet(spreadsheetRepo);
-  },
-};
+export async function readSheetData(): Promise<PersistentData | Error> {
+  const doc = await createGoogleSpreadsheet();
+  const spreadsheetRepo = new GoogleSpreadsheetRepo(doc);
+  return parseSheet(spreadsheetRepo);
+}
 
 export const fileCache: SimpleDataStore<PersistentData> = {
   read: async () => {
@@ -27,15 +26,8 @@ export const fileCache: SimpleDataStore<PersistentData> = {
   },
 };
 
-/**
- * Simple caching for persistent data retrieval.
- * 1. (checked 1st): Local file system cache with zod validation.
- * 2. (If the L1 misses): it parses from the provided Google Sheets function.
- */
-export const getPersistentData = multiLevelCache<PersistentData>([
-  fileCache,
-  sheetCache,
-]);
+/** Reads validated file data first, falling back to parsing the Google Sheet. */
+export const getPersistentData = withCache(readSheetData, fileCache);
 
 export async function getContentProfiles(): Promise<ContentProfile[] | Error> {
   const result = await getPersistentData();

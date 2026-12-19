@@ -1,9 +1,9 @@
 import type { PersistentData } from "@/repositories/persistentData";
-import type { SimpleDataStore } from "@/utils/multiLevelCache";
+import type { SimpleDataStore } from "@/utils/withCache";
 import { logger } from "@/utils/logger";
 
 export interface PublishSheetsDependencies {
-  sheetCache: SimpleDataStore<PersistentData>;
+  readSheetData: () => Promise<PersistentData | Error>;
   fileCache: SimpleDataStore<PersistentData>;
 }
 
@@ -17,7 +17,7 @@ export async function publishSheets(
 ): Promise<PublishSheetsResult> {
   const result = await rateLimit({
     onAllow: async () => {
-      const data = await deps.sheetCache.read();
+      const data = await deps.readSheetData();
       if (data instanceof Error) {
         logger.error("Failed to reload sheet data: " + data.message);
         return data;

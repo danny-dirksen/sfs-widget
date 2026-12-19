@@ -7,7 +7,7 @@ import { publishSheets } from "./publishSheets";
 
 jest.mock("@/repositories/getPersistentData", () => ({
   fileCache: {},
-  sheetCache: {},
+  readSheetData: jest.fn(),
 }));
 jest.mock("./cachedData", () => ({ revalidatePersistentData: jest.fn() }));
 jest.mock("@/services/publishSheets", () => ({ publishSheets: jest.fn() }));

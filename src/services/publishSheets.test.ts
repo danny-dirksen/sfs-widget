@@ -20,7 +20,7 @@ function createDeps(data: PersistentData | Error = sheetData) {
   const unusedRead = async () => new Error("Not read during publishing");
 
   return {
-    sheetCache: { read: jest.fn(async () => data) },
+    readSheetData: jest.fn(async () => data),
     fileCache: { read: unusedRead, write: jest.fn(async () => null) },
   };
 }
@@ -81,12 +81,12 @@ describe("publishSheets", () => {
       status: "throttled",
       dailyLimit: 5,
     });
-    expect(deps.sheetCache.read).toHaveBeenCalledTimes(5);
+    expect(deps.readSheetData).toHaveBeenCalledTimes(5);
 
     jest.advanceTimersByTime(halfRefill);
     await expect(publishSheets(deps)).resolves.toEqual({
       status: "published",
     });
-    expect(deps.sheetCache.read).toHaveBeenCalledTimes(6);
+    expect(deps.readSheetData).toHaveBeenCalledTimes(6);
   });
 });
