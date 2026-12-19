@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Suspense } from "react";
-import { AppContainer } from "@/components/AppContainer";
 
 export const metadata: Metadata = {
   title: "Free Resources - Songs for Saplings",

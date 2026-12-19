@@ -87,9 +87,3 @@ export function EmailForm(props: EmailFormProps) {
     </div>
   ) : null;
 }
-
-/** True if email looks valid. */
-function validEmail(email: string) {
-  const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,10})+$/;
-  return emailRegex.test(email);
-}

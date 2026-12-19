@@ -1,7 +1,3 @@
-import { parseChannelsTable } from "./content/tableParsers/parseChannelsTable";
-import { parseLanguagesTable } from "./content/tableParsers/parseLanguagesTable";
-import { parseLinksTable } from "./content/tableParsers/parseLinksTable";
-import { parseResourcesTable } from "./content/tableParsers/parseResourcesTable";
 import { parsePartnerTable } from "./contentProfile/tableParsers/parsePartnerTable";
 
 import { PersistentData } from "@/repositories/persistentData";
