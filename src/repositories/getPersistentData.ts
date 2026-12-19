@@ -10,8 +10,6 @@ import { parseSheet } from "./parseSheet";
 import { SimpleDataStore, multiLevelCache } from "@/utils/multiLevelCache";
 import { createGoogleSpreadsheet, GoogleSpreadsheetRepo } from "./spreadsheet/GoogleSheetsRepo";
 
-const doc = createGoogleSpreadsheet();
-
 export const sheetCache: SimpleDataStore<PersistentData> = {
   read: async () => {
     const doc = await createGoogleSpreadsheet();
