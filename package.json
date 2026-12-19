@@ -12,7 +12,7 @@
     "test": "jest",
     "test:integration": "jest --config jest.config.integration.js",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "deploy": "./scripts/deploy.sh"
   },
   "dependencies": {
