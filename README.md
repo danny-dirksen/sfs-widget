@@ -46,6 +46,26 @@ Run `npm test` for unit tests. Run `npm run test:integration` for the Google She
 
 Pushing changes to `main` runs the unit tests on Node.js 24 in GitHub Actions before deploying to production. You can also deploy manually with `npm run deploy`.
 
+### Software Stack
+
+- Frontend: React/NextJS frontend with SSR and ISR to accommodate changing discography content.
+- Backend: NextJS app routes
+- Content Management: Google Sheet is the source of truth for the discography. Content is cached locally for performance. A webhook exposed to the sheet allows admins to push changes to the app.
+- Hosting: DigitalOcean Droplet running NGINX and PM2.
+- Analytics: Mixpanel integration for tracking user interactions and app usage.
+- Mailing: Mailgun integration for sending automated emails, mjml for email templating.
+
+### Architecture
+
+Backend architecture is divided into layers:
+
+| Layer | Description | Location |
+|-------|-------------|----------|
+| Presentation | Rendering frontend, API handlers, Next-specific logic such as caching | `/src/app`, `/src/components`, `/src/hooks`, `/src/composition`, `/src/models/api` (for wiring up modules and framework glue) |
+| Services | Business logic and workflows. Platform- and vendor-agnostic. | `/src/services`, `/src/models` |
+| Data & Infrastructure | Retrieves and caches data from Google Sheet. Implements low-level integrations. | `/src/repositories`, `/src/infrastructure` |
+
+
 ### Credits
 
 Created by the Songs for Saplings team.
