@@ -7,6 +7,7 @@ module.exports = {
     // Reuse the Node executable running this config during deployment.
     // This prevents PM2 from using a different Node version for PM2 vs the application.
     interpreter: process.execPath,
+    cwd: __dirname,
     watch: false
   }],
 };
