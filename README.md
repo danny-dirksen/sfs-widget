@@ -48,6 +48,10 @@ Both test configurations transform the ESM-only `ky` dependency used by `google-
 
 Pushing changes to `main` runs the unit tests on Node.js 24 in GitHub Actions before deploying to production. You can also deploy manually with `npm run deploy`.
 
+Production runs as the `deploy` user under PM2, with Caddy serving HTTPS and proxying requests to the app. The deploy script's build rollback only attempts to restore `.next`; it does not restore dependencies and is not guaranteed to succeed.
+
+Keep the server patched: apply Ubuntu updates with APT and update Caddy manually with `sudo apt update` and `sudo apt install --only-upgrade caddy`. Update Node 24 with nvm as `deploy`; after changing its version, update PM2 and regenerate its systemd startup service with an administrator, then save the PM2 process list. Review and update global PM2 and `pm2-logrotate` separately. Update npm dependencies and the lockfile in the repository, test the changes, and deploy them; `npm ci` installs the locked versions.
+
 ### Credits
 
 Created by the Songs for Saplings team.
