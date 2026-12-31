@@ -55,7 +55,7 @@ jobs:
           # Pull the latest code from the repository
           ssh -i "~/.ssh/private.key" $PROD "cd ~/sfs-widget && git pull"
         env:
-          PROD: "daniel@music.songsforsaplings.com"
+          PROD: "deploy@music.songsforsaplings.com"
 
       - name: Run build script
         run: |
@@ -68,4 +68,4 @@ jobs:
             ~/sfs-widget/scripts/build.sh | tee -a ~/sfs-widget/env/build.log
           "
         env:
-          PROD: "daniel@music.songsforsaplings.com"
+          PROD: "deploy@music.songsforsaplings.com"

@@ -65,6 +65,11 @@ Backend architecture is divided into layers:
 | Services | Business logic and workflows. Platform- and vendor-agnostic. | `/src/services`, `/src/models` |
 | Data & Infrastructure | Retrieves and caches data from Google Sheet. Implements low-level integrations. | `/src/repositories`, `/src/infrastructure` |
 
+### Deployment
+
+Production runs as the `deploy` user under PM2, with Caddy serving HTTPS and proxying requests to the app.
+
+Keep the server patched: apply Ubuntu updates with APT and update Caddy manually with `sudo apt update` and `sudo apt install --only-upgrade caddy`.
 
 ### Credits
 

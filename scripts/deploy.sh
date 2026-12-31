@@ -1,1 +1,1 @@
-ssh daniel@music.songsforsaplings.com "cd ~/sfs-widget && git pull && ./scripts/build.sh"
+ssh deploy@music.songsforsaplings.com "cd ~/sfs-widget && git pull && ./scripts/build.sh"
